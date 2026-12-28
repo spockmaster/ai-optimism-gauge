@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — AI Optimism Gauge</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0e1116;
+      --surface: #161b22;
+      --border: #2a313c;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --accent-bg: rgba(63, 185, 80, 0.14);
+      --code-bg: #1f2630;
+      --link: #58a6ff;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fa;
+        --surface: #ffffff;
+        --border: #d0d7de;
+        --text: #1f2328;
+        --muted: #59636e;
+        --accent: #1a7f37;
+        --accent-bg: rgba(26, 127, 55, 0.1);
+        --code-bg: #eff2f5;
+        --link: #0969da;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      padding: 32px 16px 64px;
+    }
+    main {
+      max-width: 740px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 32px;
+    }
+    @media (max-width: 600px) {
+      main { padding: 24px 18px; }
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 18px;
+      line-height: 1.35;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    p, li { font-size: 15px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .summary-box {
+      background: var(--accent-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 16px 0 24px;
+    }
+    .summary-box p { margin: 0; }
+    a { color: var(--link); }
+    footer {
+      max-width: 740px;
+      margin: 18px auto 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="badge">100% On-Device · Zero Data Collection</span>
+    <h1>Privacy Policy for AI Optimism Gauge</h1>
+    <p class="meta">Effective Date: December 2026 &middot; Chrome Extension (Manifest V3)</p>
+
+    <div class="summary-box">
+      <p>
+        <strong>Short version:</strong> AI Optimism Gauge runs 100% locally on your device using Chrome's
+        built-in Gemini Nano (<code>LanguageModel</code> API). Your chats never leave your browser, are never
+        sent to any external server, and are never collected, stored, sold, or shared.
+      </p>
+    </div>
+
+    <h2>1. On-Device Processing Only</h2>
+    <p>
+      AI Optimism Gauge evaluates AI assistant replies locally inside your Chrome browser using Chrome's
+      built-in on-device <code>LanguageModel</code> API (Gemini Nano) running in the extension's background
+      service worker. All text inspection happens strictly in volatile memory on your machine.
+    </p>
+    <ul>
+      <li><strong>Zero external servers:</strong> The extension makes no network requests and communicates with no third-party APIs or developer servers.</li>
+      <li><strong>Zero conversation storage:</strong> Prompts and AI replies are processed transiently in memory to compute a 0/1/2 optimism rating and are never persisted to disk, local storage, or remote databases.</li>
+      <li><strong>Zero tracking or ads:</strong> The extension contains no analytics, telemetry, cookies, fingerprinting, advertising SDKs, or user accounts.</li>
+    </ul>
+
+    <h2>2. Data Stored Locally</h2>
+    <p>
+      The extension uses <code>chrome.storage.local</code> solely to save one boolean preference:
+    </p>
+    <ul>
+      <li><code>enabled</code> (<code>true</code> or <code>false</code>): whether passive checking is currently turned on.</li>
+    </ul>
+    <p>
+      No prompts, responses, URLs, or evaluation results are written to <code>chrome.storage</code>.
+    </p>
+
+    <h2>3. Permissions &amp; Host Access</h2>
+    <p>AI Optimism Gauge requests the minimum permissions required to function:</p>
+    <ul>
+      <li><code>storage</code>: Saves your on/off toggle locally in Chrome.</li>
+      <li>
+        Host access limited exclusively to:
+        <code>https://chatgpt.com/*</code>,
+        <code>https://chat.openai.com/*</code>,
+        <code>https://claude.ai/*</code>, and
+        <code>https://gemini.google.com/*</code>.
+        Content scripts run only on these pages to read completed user/assistant turns locally and render
+        optional Shadow DOM nudge pills when an assistant reply oversells or over-engineers.
+      </li>
+    </ul>
+
+    <h2>4. Data Sharing &amp; Sale</h2>
+    <p>
+      Because AI Optimism Gauge collects zero user data and transmits nothing off your device, we do not
+      sell, transfer, or share any user data with third parties for any purpose—including advertising,
+      creditworthiness, or AI model training.
+    </p>
+
+    <h2>5. User Control</h2>
+    <ul>
+      <li>Pause or disable passive checks at any time from the extension toolbar popup.</li>
+      <li>Dismiss any individual nudge pill by clicking its <code>&times;</code> button.</li>
+      <li>Uninstalling the extension immediately removes all locally stored preferences.</li>
+    </ul>
+
+    <h2>6. Changes &amp; Contact</h2>
+    <p>
+      If this Privacy Policy is ever updated, the revised version will be posted at this URL with an updated
+      effective date. For questions or privacy inquiries, please open an issue on the project's GitHub
+      repository or contact the developer listed on the Chrome Web Store page.
+    </p>
+  </main>
+  <footer>AI Optimism Gauge &middot; Built for Chrome 138+ On-Device AI</footer>
+</body>
+</html>
