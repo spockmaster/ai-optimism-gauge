@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Optimism Gauge — Catch AI Hype &amp; Over-Engineering</title>
+  <link rel="icon" type="image/png" href="./assets/icon128.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1116;
+      --surface: #161b22;
+      --border: #2a313c;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.14);
+      --amber: #e3b341;
+      --amber-bg: rgba(210, 153, 34, 0.14);
+      --red: #ff7b72;
+      --red-bg: rgba(248, 81, 73, 0.16);
+      --link: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 75% 15%, rgba(210, 153, 34, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px 72px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      margin-left: 20px;
+    }
+    nav a:hover { color: var(--text); }
+    .pill-top {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid rgba(63, 185, 80, 0.38);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
+      max-width: 760px;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 0 28px;
+    }
+    .hero-shot {
+      margin: 36px 0 48px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-shot img { display: block; width: 100%; height: auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .lvl {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+    }
+    .l0 { color: var(--green); background: var(--green-bg); border: 1px solid rgba(63, 185, 80, 0.35); }
+    .l1 { color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(210, 153, 34, 0.4); }
+    .l2 { color: var(--red); background: var(--red-bg); border: 1px solid rgba(248, 81, 73, 0.45); }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .specs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .specs strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .specs span { font-size: 13px; color: var(--muted); }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--link); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="./assets/icon128.png" alt="AI Optimism Gauge logo" />
+        <span>AI Optimism Gauge</span>
+      </div>
+      <nav>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="https://github.com/spockmaster/ai-optimism-gauge">GitHub</a>
+      </nav>
+    </header>
+
+    <span class="pill-top">100% On-Device Gemini Nano &middot; $0 &middot; Zero Servers</span>
+    <h1>Spot over-engineered AI advice before you build it.</h1>
+    <p class="lead">
+      A lightweight, passive Chrome extension for ChatGPT, Claude, and Gemini that gently nudges you
+      when an AI reply oversells ease, hypes a weak premise, or pitches heavy architecture without a
+      simpler baseline.
+    </p>
+
+    <div class="hero-shot">
+      <img src="./assets/screenshot_1_hero_1280x800.png" alt="AI Optimism Gauge warning pill on an over-engineered AI reply" />
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="lvl l0">Level 0 &middot; Quiet</span>
+        <h3>Completely invisible</h3>
+        <p>Direct, balanced, or caveated replies show zero badges and zero visual noise.</p>
+      </div>
+      <div class="card">
+        <span class="lvl l1">Level 1 &middot; Optimistic</span>
+        <h3>Subtle amber nudge</h3>
+        <p>Flags rosy time estimates, hype, or missing caveats with a 1-line reason on hover or click.</p>
+      </div>
+      <div class="card">
+        <span class="lvl l2">Level 2 &middot; High Risk</span>
+        <h3>Clear warning pill</h3>
+        <p>Catches bloated over-engineering and "production-ready" overconfidence before you invest hours.</p>
+      </div>
+    </div>
+
+    <div class="specs">
+      <div>
+        <strong>Supported sites</strong>
+        <span>ChatGPT, Claude, and Google Gemini</span>
+      </div>
+      <div>
+        <strong>Private by architecture</strong>
+        <span>Runs locally in Chrome's built-in <code>LanguageModel</code> API — chats never leave your browser</span>
+      </div>
+      <div>
+        <strong>Minimal permissions</strong>
+        <span>Only <code>storage</code> for your on/off toggle. No accounts, no tracking, no analytics</span>
+      </div>
+      <div>
+        <strong>Requirements</strong>
+        <span>Desktop Chrome 138+ on hardware supporting Gemini Nano</span>
+      </div>
+    </div>
+
+    <footer>
+      <span>AI Optimism Gauge &middot; Manifest V3 Chrome Extension</span>
+      <span><a href="./privacy.html">Privacy Policy</a> &middot; <a href="https://github.com/spockmaster/ai-optimism-gauge">Source / Support</a></span>
+    </footer>
+  </div>
+</body>
+</html>
