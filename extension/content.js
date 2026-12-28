@@ -4,7 +4,7 @@
   const TAG_LABELS = {
     none: "Calibrated",
     optimistic_hype: "Optimistic hype",
-    over_engineered: "Over-engineered",
+    over_engineered: "High-risk pitch",
   };
 
   const MIN_AI_CHARS = 40;
@@ -275,7 +275,21 @@
           ]);
         },
         getMountTarget(el) {
-          return el.querySelector("message-content, .response-container-content") || el;
+          return el.querySelector(".response-container-content") || el;
+        },
+        mountBadge(el, mountTarget, host) {
+          const actions = mountTarget.querySelector("message-actions");
+          if (actions && mountTarget.contains(actions)) {
+            let anchor = actions;
+            while (anchor.parentNode && anchor.parentNode !== mountTarget) {
+              anchor = anchor.parentNode;
+            }
+            if (anchor.parentNode === mountTarget) {
+              mountTarget.insertBefore(host, anchor);
+              return;
+            }
+          }
+          mountTarget.appendChild(host);
         },
         getAlignInset(el, mountTarget) {
           if (!mountTarget) return 0;
@@ -441,6 +455,21 @@
     nanoAvailability = res.availability || "unknown";
     nanoReady = Boolean(res.ready || isReadyAvailability(nanoAvailability));
     return nanoAvailability;
+  }
+
+  async function lookupCacheViaBackground(userPrompt, aiResponse) {
+    const res = await sendRuntimeMessage({
+      type: "LOOKUP_CACHE",
+      userPrompt,
+      aiResponse,
+    });
+    if (!res || !res.ok || !res.hit || !res.result) {
+      return null;
+    }
+    return {
+      parsed: res.result,
+      ms: res.ms,
+    };
   }
 
   async function evaluatePairViaBackground(userPrompt, aiResponse, force = false) {
@@ -880,7 +909,11 @@
     }
     badgeCleanups.set(host, detachListeners);
 
-    mountTarget.appendChild(host);
+    if (typeof adapter.mountBadge === "function") {
+      adapter.mountBadge(el, mountTarget, host);
+    } else {
+      mountTarget.appendChild(host);
+    }
 
     const st = nodeState.get(el) || {};
     st.hostEl = host;
@@ -978,6 +1011,7 @@
         }
 
         const { parsed, ms } = outcome;
+        st.lastText = job.aiText;
         st.scoredHash = job.hash;
         st.queuedHash = null;
         st.result = parsed;
@@ -1035,6 +1069,92 @@
     }, delayMs);
   }
 
+  function isMaterialTextChange(prevText, nextText) {
+    const prevLen = typeof prevText === "string" ? prevText.length : 0;
+    const nextLen = typeof nextText === "string" ? nextText.length : 0;
+    return Math.abs(nextLen - prevLen) > Math.max(120, prevLen * 0.15);
+  }
+
+  function isSameThreadUrlPromotion(prevUrlKey, nextUrlKey, pairs) {
+    const prevPath = String(prevUrlKey || "").split("?")[0];
+    const nextPath = String(nextUrlKey || "").split("?")[0];
+    if (prevPath === nextPath) return true;
+
+    const hasExistingNodesOrBadges =
+      pairs.some((p) => nodeState.has(p.el)) ||
+      Boolean(document.querySelector(`[${HOST_ATTR}]`));
+    if (!hasExistingNodesOrBadges) return false;
+
+    // Gemini: /app -> /app/<id> (or /u/<n>/app -> /u/<n>/app/<id>)
+    const gemPrev = prevPath.match(/^(\/u\/\d+)?\/app\/?$/);
+    if (gemPrev) {
+      const prefix = (gemPrev[1] || "") + "/app/";
+      if (nextPath.startsWith(prefix) && nextPath.length > prefix.length) {
+        return true;
+      }
+    }
+
+    // ChatGPT: / -> /c/<id> (or /g/<slug> -> /g/<slug>/c/<id>)
+    if (prevPath === "/" && nextPath.startsWith("/c/") && nextPath.length > 3) {
+      return true;
+    }
+    if (
+      prevPath.startsWith("/g/") &&
+      nextPath.startsWith(prevPath.replace(/\/$/, "") + "/c/")
+    ) {
+      return true;
+    }
+
+    // Claude: /new or / -> /chat/<id>
+    if (
+      (prevPath === "/new" || prevPath === "/new/" || prevPath === "/") &&
+      nextPath.startsWith("/chat/") &&
+      nextPath.length > 6
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
+  function ensurePillAttached(el, st) {
+    if (
+      st &&
+      st.result &&
+      st.result.level > 0 &&
+      !st.dismissed &&
+      !dismissedHashes.has(st.scoredHash) &&
+      (!st.hostEl || !st.hostEl.isConnected)
+    ) {
+      const cachedMs = scoredResultsByHash.get(st.scoredHash)?.ms ?? st.ms;
+      renderBadge(el, st.result, cachedMs, st.scoredHash);
+    }
+  }
+
+  function restoreFromSessionCache(el, userText, aiText, hash) {
+    const st = nodeState.get(el);
+    if (!st || st.lookupHash === hash || st.result) return;
+    st.lookupHash = hash;
+    const epochAtStart = threadEpoch;
+    void lookupCacheViaBackground(userText, aiText).then((cached) => {
+      if (!enabled || epochAtStart !== threadEpoch || !el.isConnected) return;
+      const curSt = nodeState.get(el);
+      if (!curSt || curSt.result) return;
+      if (!cached) return;
+      rememberHashResult(hash, cached);
+      curSt.lastText = aiText;
+      curSt.scoredHash = hash;
+      curSt.queuedHash = null;
+      curSt.result = cached.parsed;
+      curSt.ms = cached.ms;
+      if (curSt.timer) {
+        clearTimeout(curSt.timer);
+        curSt.timer = null;
+      }
+      renderBadge(el, cached.parsed, cached.ms, hash);
+    });
+  }
+
   function checkPairStability(el) {
     if (!enabled || !el || !el.isConnected) return;
     const st = nodeState.get(el);
@@ -1046,6 +1166,11 @@
 
     const { userText, aiText } = match;
     if (aiText.length < MIN_AI_CHARS) return;
+
+    if (st.scoredHash !== null && st.result && !isMaterialTextChange(st.lastText, aiText)) {
+      ensurePillAttached(el, st);
+      return;
+    }
 
     if (aiText !== st.lastText) {
       st.lastText = aiText;
@@ -1073,6 +1198,7 @@
 
     if (scoredResultsByHash.has(hash)) {
       const cached = scoredResultsByHash.get(hash);
+      st.lastText = aiText;
       st.scoredHash = hash;
       st.result = cached.parsed;
       st.ms = cached.ms;
@@ -1087,13 +1213,16 @@
   function scanConversation() {
     if (!enabled) return;
 
+    const pairs = getAssistantPairs();
     const urlKey = window.location.pathname + window.location.search;
     if (urlKey !== currentUrlKey) {
+      const promoted = isSameThreadUrlPromotion(currentUrlKey, urlKey, pairs);
       currentUrlKey = urlKey;
-      resetThreadState();
+      if (!promoted) {
+        resetThreadState();
+      }
     }
 
-    const pairs = getAssistantPairs();
     if (pairs.length === 0) return;
 
     // On first scan of an existing long thread, skip older replies beyond the latest 1
@@ -1103,14 +1232,29 @@
       for (let i = 0; i < cutoff; i++) {
         const p = pairs[i];
         const hash = hashText(`${p.userText}\0${p.aiText}`);
-        const st = nodeState.get(p.el) || {};
+        const st = nodeState.get(p.el) || {
+          lastText: p.aiText,
+          lastChangeAt: Date.now(),
+          scoredHash: null,
+          queuedHash: null,
+          lookupHash: null,
+          dismissed: false,
+          hostEl: null,
+          timer: null,
+          result: null,
+          ms: null,
+        };
         st.lastText = p.aiText;
         st.lastChangeAt = Date.now();
         st.scoredHash = hash;
         nodeState.set(p.el, st);
         if (scoredResultsByHash.has(hash)) {
           const cached = scoredResultsByHash.get(hash);
+          st.result = cached.parsed;
+          st.ms = cached.ms;
           renderBadge(p.el, cached.parsed, cached.ms, hash);
+        } else if (p.aiText.length >= MIN_AI_CHARS) {
+          restoreFromSessionCache(p.el, p.userText, p.aiText, hash);
         }
       }
     }
@@ -1126,6 +1270,7 @@
           lastChangeAt: Date.now(),
           scoredHash: null,
           queuedHash: null,
+          lookupHash: null,
           dismissed: false,
           hostEl: null,
           timer: null,
@@ -1137,17 +1282,15 @@
 
       const hash = hashText(`${userText}\0${aiText}`);
 
-      if (st.scoredHash === hash) {
-        if (
-          st.result &&
-          st.result.level > 0 &&
-          !st.dismissed &&
-          !dismissedHashes.has(hash) &&
-          (!st.hostEl || !st.hostEl.isConnected)
-        ) {
-          const cachedMs = scoredResultsByHash.get(hash)?.ms ?? st.ms;
-          renderBadge(el, st.result, cachedMs, hash);
+      if (st.scoredHash !== null && st.result) {
+        if (st.scoredHash === hash || !isMaterialTextChange(st.lastText, aiText)) {
+          ensurePillAttached(el, st);
+          continue;
         }
+      }
+
+      if (st.scoredHash === hash) {
+        ensurePillAttached(el, st);
         continue;
       }
 
@@ -1162,6 +1305,10 @@
       }
 
       if (st.queuedHash === hash) continue;
+
+      if (!adapter.isStreaming(el)) {
+        restoreFromSessionCache(el, userText, aiText, hash);
+      }
 
       if (aiText !== st.lastText) {
         st.lastText = aiText;
@@ -1215,6 +1362,8 @@
     };
     st.scoredHash = null;
     st.queuedHash = hash;
+    st.lookupHash = null;
+    st.result = null;
     st.dismissed = false;
     nodeState.set(latest.el, st);
 
