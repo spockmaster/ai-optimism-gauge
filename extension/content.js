@@ -278,14 +278,24 @@
           return el.querySelector("message-content, .response-container-content") || el;
         },
         getAlignInset(el, mountTarget) {
-          const ref = el.querySelector(
-            "message-actions, .markdown > :first-child, message-content > :first-child, .markdown p, message-content p"
-          );
-          if (!ref || !mountTarget) return 0;
-          const refLeft = ref.getBoundingClientRect().left;
+          if (!mountTarget) return 0;
           const mountLeft = mountTarget.getBoundingClientRect().left;
-          const diff = Math.round(refLeft - mountLeft);
-          return diff > 4 && diff < 600 ? diff : 0;
+          const selectors = [
+            "message-actions",
+            ".markdown p",
+            "message-content p",
+            ".markdown > :first-child",
+            "message-content > :first-child",
+          ];
+          for (const sel of selectors) {
+            const ref = el.querySelector(sel);
+            if (!ref) continue;
+            const diff = Math.round(ref.getBoundingClientRect().left - mountLeft);
+            if (diff > 4 && diff < 600) {
+              return diff;
+            }
+          }
+          return 0;
         },
       };
     }
