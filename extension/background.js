@@ -523,6 +523,20 @@ importScripts("prompt_config.js");
     }
   }
 
+  async function handleLookupCache(userPrompt, aiResponse) {
+    const cacheKey = await computePairHash(userPrompt, aiResponse);
+    const cached = await getCachedEvaluation(cacheKey);
+    if (cached) {
+      return {
+        ok: true,
+        hit: true,
+        result: cached.result,
+        ms: cached.ms,
+      };
+    }
+    return { ok: true, hit: false };
+  }
+
   async function handleEvaluatePair(userPrompt, aiResponse, force) {
     const cacheKey = await computePairHash(userPrompt, aiResponse);
     if (!force) {
@@ -571,6 +585,23 @@ importScripts("prompt_config.js");
             supported: true,
             availability: "error",
             ready: false,
+            error: formatNanoError(err),
+          });
+        });
+      return true;
+    }
+
+    if (msg.type === "LOOKUP_CACHE") {
+      const userPrompt = typeof msg.userPrompt === "string" ? msg.userPrompt : "";
+      const aiResponse = typeof msg.aiResponse === "string" ? msg.aiResponse : "";
+      handleLookupCache(userPrompt, aiResponse)
+        .then((res) => {
+          sendResponse(res);
+        })
+        .catch((err) => {
+          sendResponse({
+            ok: false,
+            hit: false,
             error: formatNanoError(err),
           });
         });
