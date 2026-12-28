@@ -135,19 +135,31 @@
 
     <h2>2. Data Stored Locally</h2>
     <p>
-      The extension uses <code>chrome.storage.local</code> solely to save one boolean preference:
+      AI Optimism Gauge uses Chrome's local and in-memory session storage solely for user preferences and
+      transient performance caching:
     </p>
     <ul>
-      <li><code>enabled</code> (<code>true</code> or <code>false</code>): whether passive checking is currently turned on.</li>
+      <li>
+        <code>chrome.storage.local</code> (<code>enabled</code>): stores a single boolean preference
+        (<code>true</code> or <code>false</code>) indicating whether passive checking is turned on.
+      </li>
+      <li>
+        <code>chrome.storage.session</code> (RAM-only LRU cache, capped at 300 entries): accessible only
+        to the extension's background service worker (unreadable by websites or content scripts), this
+        temporary cache stores irreversible SHA-256 hashes of evaluated turns paired with their short
+        1-line verdicts so revisiting a chat does not re-run Gemini Nano. It never stores raw prompts or
+        AI responses, is never written to disk, and is automatically cleared when Chrome closes.
+      </li>
     </ul>
     <p>
-      No prompts, responses, URLs, or evaluation results are written to <code>chrome.storage</code>.
+      No raw prompts, AI responses, or visited URLs are ever written to disk or persisted across browser
+      restarts.
     </p>
 
     <h2>3. Permissions &amp; Host Access</h2>
     <p>AI Optimism Gauge requests the minimum permissions required to function:</p>
     <ul>
-      <li><code>storage</code>: Saves your on/off toggle locally in Chrome.</li>
+      <li><code>storage</code>: Saves your on/off toggle locally via <code>chrome.storage.local</code> and stores the bounded 300-entry RAM-only LRU hash cache in <code>chrome.storage.session</code>.</li>
       <li>
         Host access limited exclusively to:
         <code>https://chatgpt.com/*</code>,
@@ -176,8 +188,9 @@
     <h2>6. Changes &amp; Contact</h2>
     <p>
       If this Privacy Policy is ever updated, the revised version will be posted at this URL with an updated
-      effective date. For questions or privacy inquiries, please open an issue on the project's GitHub
-      repository or contact the developer listed on the Chrome Web Store page.
+      effective date. For questions or privacy inquiries, please open an issue on the project's
+      <a href="https://github.com/spockmaster/ai-optimism-gauge">GitHub repository</a> or visit the
+      <a href="https://ai-optimism-gauge.vercel.app/">project homepage</a>.
     </p>
   </main>
   <footer>AI Optimism Gauge &middot; Built for Chrome 138+ On-Device AI</footer>
