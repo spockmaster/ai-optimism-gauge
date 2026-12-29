@@ -1,0 +1,18 @@
+# Private prompting data, benchmarks, and local dev collector (NEVER commit)
+aistudio-drive/
+extension-local-dev/
+scratch/
+pairs.json
+*_results.json
+*_nano.json
+*_neon.json
+*_lite.json
+*slice*.json
+human_labels.json
+aog-local-dataset-*.json
+*.jsonl
+BENCHMARK_RECORD.md
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
